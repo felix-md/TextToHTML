@@ -1,0 +1,34 @@
+# Dune build files
+_build/
+.merlin
+*.install
+dune-project.private
+
+# OCaml build artifacts
+*.cmi
+*.cmo
+*.cmx
+*.cma
+*.cmxa
+*.cmxs
+*.a
+*.o
+*.so
+*.exe
+*.out
+
+# Dependency directories and files
+_opam/
+.opam-switch/
+
+# Editor and IDE files
+*~
+.#*
+\#*#
+.*.swp
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+.DS_Store
