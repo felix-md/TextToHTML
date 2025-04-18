@@ -1,5 +1,5 @@
 type document = 
-element list (* un document est une suite d'éléments *)
+Document of element list (* un document est une suite d'éléments *)
 
 (* Les element représentent les différentes parties du document *)
 and element =
@@ -14,11 +14,33 @@ and list_item =
   (* | ComplexItem of element list  Un item qui contient plusieurs blocs, pour les listes imbriquées *)
 
 (* Les éléments text_element permettent de représenter le texte à l'intérieur des blocs *)
-and text_element =
-  | Word of string                     (* Une chaîne de caractères (un mot ou une suite de caractères sans espaces clés) *)
+and text_element =          (* Une chaîne de caractères (un mot ou une suite de caractères sans espaces clés) *)
+  | Word of string
   | Italic of text_element list              (* Texte en italique, encapsulé dans '*' *)
   | Bold of text_element list                (* Texte en gras, encapsulé dans '**' *)
   | Link of (text_element list) * string       (* Lien : texte à afficher et URL *)
+
+
+
+
+(* Fonction d'affichage de l'AST *)
+let rec (as_string) = function
+  | [] -> ""
+  | Title t :: rest -> Printf.sprintf "#(%s)\n" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") ^ as_string rest
+  | SubTitle t :: rest -> Printf.sprintf "##(%s)\n" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") ^ as_string rest
+  | Paragraph t :: rest -> Printf.sprintf "(%s)\n" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") ^ as_string rest
+  | BulletList items :: rest -> Printf.sprintf "(%s)\n" (String.concat "\n" (List.map as_string_list_item items)) ^ as_string rest
+and as_string_list_item = function
+  | SimpleItem t -> Printf.sprintf "\\item %s" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
+  (* | ComplexItem elements -> Printf.sprintf "- %s" (String.concat "\n" (List.map as_string elements)) *)
+
+and as_string_text_element = function
+  | Word s -> Printf.sprintf "%s " s
+  | Italic t -> Printf.sprintf "*%s*" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
+  | Bold t -> Printf.sprintf "**%s**" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
+  | Link (t, url) -> Printf.sprintf "[%s](%s)" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") url
+  
+
 
 
 

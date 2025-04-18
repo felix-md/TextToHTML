@@ -3,8 +3,16 @@
 (menhir
   (modules parser)
   (infer true)
-  (flags --explain --dump))
+  (flags --explain --dump --trace ))
+
+
+; flags pour debug/ nouvelles versions : --trace --list-errors
+
+
+
 
 (executable
- (name main))
+ (name main)
+ (modules interpreteur main parser lexer ast) 
+ )
  
