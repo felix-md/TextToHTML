@@ -32,7 +32,7 @@ let rec (as_string) = function
   | BulletList items :: rest -> Printf.sprintf "(%s)\n" (String.concat "\n" (List.map as_string_list_item items)) ^ as_string rest
 and as_string_list_item = function
   | SimpleItem t -> Printf.sprintf "\\item %s" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
-  (* | ComplexItem elements -> Printf.sprintf "- %s" (String.concat "\n" (List.map as_string elements)) *)
+
 
 and as_string_text_element = function
   | Word s -> Printf.sprintf "%s " s

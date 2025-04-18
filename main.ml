@@ -41,19 +41,11 @@ let rec print_all_tokens lexbuf =
     Buffer.contents buf
   
 
-    
+
 let () =
-    let file = ref "" in
-  
-  (* Vérifier le nombre d'arguments *)
-  Printf.printf "Nombre d'arguments : %d\n" (Array.length Sys.argv);
-
-  for i = 0 to Array.length Sys.argv - 1 do
-    Printf.printf "Argument %d : %s\n" i Sys.argv.(i)
-  done;
-
+  let file = ref "" in
+  (* TODO: bien gérer les nombres d'arguments *)
   (* Vérifier si un fichier a été passé en argument *)
-  
   if Array.length Sys.argv > 1 then
     file := Sys.argv.(1) ;
     Printf.printf "Nom du fichier : %s\n" !file;
@@ -82,3 +74,5 @@ let () =
       else
         (* Créer le fichier HTML *)
         Interpreteur.createFile ~file:!file e
+        
+
