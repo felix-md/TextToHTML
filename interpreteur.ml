@@ -22,6 +22,12 @@ and toHTML_text_element = function
   | Italic t -> Printf.sprintf "<em>%s</em>" (List.fold_right (fun elt str -> toHTML_text_element elt ^ str) t "")
   | Bold t -> Printf.sprintf "<strong>%s</strong>" (List.fold_right (fun elt str -> toHTML_text_element elt ^ str) t "")
   | Link (t, url) -> Printf.sprintf "<a href=\"%s\">%s</a>" url (List.fold_right (fun elt str -> toHTML_text_element elt ^ str) t "")
+  | Color (c, t) -> 
+    (* Vérifie si la couleur est au format hexadécimal *)
+    if String.length c <> 6 || not (String.for_all (fun x-> x >= '0' && x <= '9' || (x >= 'a' && x <= 'f') || (x >= 'A' && x <= 'F')) c) then
+      failwith "Invalid color format. Use hex format (RRGGBB) without the #."
+    else
+    Printf.sprintf "<span style=\"color:#%s\">%s</span>" c (List.fold_right (fun elt str -> toHTML_text_element elt ^ str) t "") 
 
 let header oc =
   Printf.fprintf oc "<!DOCTYPE html>\n";

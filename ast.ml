@@ -19,6 +19,7 @@ and text_element =          (* Une chaîne de caractères (un mot ou une suite d
   | Italic of text_element list              (* Texte en italique, encapsulé dans '*' *)
   | Bold of text_element list                (* Texte en gras, encapsulé dans '**' *)
   | Link of (text_element list) * string       (* Lien : texte à afficher et URL *)
+  | Color of string * text_element list (* Texte coloré : couleur et texte à afficher *)
 
 
 
@@ -39,6 +40,7 @@ and as_string_text_element = function
   | Italic t -> Printf.sprintf "*%s*" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
   | Bold t -> Printf.sprintf "**%s**" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
   | Link (t, url) -> Printf.sprintf "[%s](%s)" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") url
+  | Color (c, t) -> Printf.sprintf "\\color{%s}{%s}" c (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
   
 
 
