@@ -5,6 +5,9 @@ let layout = [' ' '\t']
 let word = [ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t']+
 let words = (word + layout)+
 
+let separator = (layout* '\n')(layout* '\n')+
+(* des espaces et des tabulation, puis un \n, puis au moins un \n entrecoupé d'espaces ou de tabulation *)
+
 
 rule main = parse
 
@@ -20,8 +23,10 @@ rule main = parse
 | ")" {RPAREN}
 
 | word {WORD(Lexing.lexeme lexbuf) }    
+
+(* | "\n\n" { D_EOL } *)
+| separator { D_EOL }
 | layout+ {main  lexbuf}
-| "\n\n" { D_EOL }
 | "\n" { main lexbuf } 
 | eof { EOF }
 | _ as c { failwith ("Unexpected character: " ^ String.make 1 c) }
