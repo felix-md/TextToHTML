@@ -2,7 +2,7 @@
     open Parser
 }
 let layout = [' ' '\t']
-let word = [ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t']+
+let word = [ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t' '{' '}']+
 let words = (word + layout)+
 
 let separator = (layout* '\n')(layout* '\n')+
@@ -21,6 +21,9 @@ rule main = parse
 | "]" {RBRACKET}
 | "(" {LPAREN}
 | ")" {RPAREN}
+| "{" {LBRACE}
+| "}" {RBRACE}
+| "\\color" {COLOR}
 
 | word {WORD(Lexing.lexeme lexbuf) }    
 

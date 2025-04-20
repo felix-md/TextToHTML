@@ -16,6 +16,9 @@ let  to_string = function
   | RBRACKET -> "RBRACKET"
   | LPAREN -> "LPAREN"
   | RPAREN -> "RPAREN"
+  | COLOR -> "COLOR"
+  | LBRACE -> "LBRACE"
+  | RBRACE -> "RBRACE"
   | D_EOL -> "D_EOL"
   | EOF -> "EOF"
   
