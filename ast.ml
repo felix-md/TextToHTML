@@ -11,7 +11,7 @@ and element =
 (* Les items de liste : simple ou complexe (avec imbriquement de plusieurs blocs) *)
 and list_item =
   | SimpleItem of text_element list  (* Un item simple, directement un texte text_element *)
-  (* | ComplexItem of element list  Un item qui contient plusieurs blocs, pour les listes imbriquées *)
+   | ComplexItem of element list  (*Un item qui contient plusieurs blocs, pour les listes imbriquées *)
 
 (* Les éléments text_element permettent de représenter le texte à l'intérieur des blocs *)
 and text_element =          (* Une chaîne de caractères (un mot ou une suite de caractères sans espaces clés) *)
@@ -33,6 +33,7 @@ let rec (as_string) = function
   | BulletList items :: rest -> Printf.sprintf "(%s)\n" (String.concat "\n" (List.map as_string_list_item items)) ^ as_string rest
 and as_string_list_item = function
   | SimpleItem t -> Printf.sprintf "\\item %s" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
+  | ComplexItem items -> Printf.sprintf "\\item {%s}" (String.concat "\n" [ as_string items])
 
 
 and as_string_text_element = function

@@ -15,6 +15,8 @@ let rec toHTML = function
 (* Fonction auxiliaire pour les list_item *)
 and toHTML_list_item = function
   | SimpleItem t -> Printf.sprintf "<li>%s</li>" (List.fold_right (fun elt str -> toHTML_text_element elt ^ str) t "")
+  | ComplexItem t -> Printf.sprintf "<li>%s</li>" (List.fold_right (fun elt str ->
+    (toHTML elt) ^ str) [t] "")
 
 (* Fonction auxiliaire pour les text_element *)
 and toHTML_text_element = function
