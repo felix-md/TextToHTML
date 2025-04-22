@@ -1,1 +1,18 @@
-Du texte \color{FF000F}{en rouge} et \color{0000FF}{en bleu}.
+\item {
+    Et un item complexe.
+
+    Il contient :
+
+    \item des paragraphes,
+    \item et des sous - items.
+    \item {
+        La on discute
+
+        \item des sous - sous - items.
+        \item des sous - sous - items.
+    }
+
+    \color{FF0000}{en rouge}
+
+    *texte en italique* **et en gras**.
+}

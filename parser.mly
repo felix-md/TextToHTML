@@ -31,7 +31,11 @@ element:
 item_list:
     | xs=nonempty_list(item) { xs }
 
+
+// TODO: FIX les conflicts dans la grammaire
+
 item:
+    | ITEM LBRACE xs=separated_list(D_EOL ,element) RBRACE {ComplexItem xs}
     | ITEM xs = nonempty_list(text_element) { SimpleItem xs }
 
 
