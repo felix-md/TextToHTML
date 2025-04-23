@@ -32,8 +32,6 @@ item_list:
     | xs=nonempty_list(item) { xs }
 
 
-// TODO: FIX les conflicts dans la grammaire
-
 item:
     | ITEM LBRACE xs=separated_list(D_EOL ,element) RBRACE {ComplexItem xs}
     | ITEM xs = nonempty_list(text_element) { SimpleItem xs }
@@ -41,16 +39,40 @@ item:
 
 text_element:
   | w=WORD { Word w }
-  | COLOR LBRACE color=WORD RBRACE LBRACE xs=nonempty_list(text) RBRACE { Color (color, xs) }
-  | HEAVY_STAR xs=nonempty_list(text) HEAVY_STAR { Bold xs }
-  | ITALIC_STAR xs=nonempty_list(text) ITALIC_STAR { Italic xs }
+  | COLOR LBRACE color=WORD RBRACE LBRACE xs=nonempty_list(text_except_color) RBRACE { Color (color, xs) }
+  | HEAVY_STAR xs=nonempty_list(text_except_heavy_star) HEAVY_STAR { Bold xs }
+  | ITALIC_STAR xs=nonempty_list(text_except_italic_star) ITALIC_STAR { Italic xs }
+  | LBRACKET xs=list(text_except_link) RBRACKET LPAREN url=WORD RPAREN { Link(xs, url)}
+
+
+text_except_color:
+  | w=WORD { Word w }
+  | HEAVY_STAR xs=nonempty_list(text_except_heavy_star) HEAVY_STAR { Bold xs }
+  | ITALIC_STAR xs=nonempty_list(text_except_italic_star) ITALIC_STAR { Italic xs }
+  | LBRACKET xs=list(text) RBRACKET LPAREN url=WORD RPAREN { Link(xs, url)}
+
+
+
+text_except_link:
+  | w=WORD { Word w }
+  | HEAVY_STAR xs=nonempty_list(text_except_heavy_star) HEAVY_STAR { Bold xs }
+  | ITALIC_STAR xs=nonempty_list(text_except_italic_star) ITALIC_STAR { Italic xs }
+  | COLOR LBRACE color=WORD RBRACE LBRACE xs=nonempty_list(text_except_color) RBRACE { Color (color, xs) }
+
+
+text_except_heavy_star:
+  | w=WORD { Word w }
+  | COLOR LBRACE color=WORD RBRACE LBRACE xs=nonempty_list(text_except_color) RBRACE { Color (color, xs)}
+  | ITALIC_STAR xs=nonempty_list(text_except_italic_star) ITALIC_STAR { Italic xs }
+  | LBRACKET xs=list(text) RBRACKET LPAREN url=WORD RPAREN { Link(xs, url) }
+
+
+text_except_italic_star:
+  | w=WORD { Word w }
+  | COLOR LBRACE color=WORD RBRACE LBRACE xs=nonempty_list(text_except_color) RBRACE { Color (color, xs) }
+  | HEAVY_STAR xs=nonempty_list(text_except_heavy_star) HEAVY_STAR { Bold xs }
   | LBRACKET xs=list(text) RBRACKET LPAREN url=WORD RPAREN { Link(xs, url) }
 
 
 text:
  | w=WORD { Word w }
-
-
-
-
-
