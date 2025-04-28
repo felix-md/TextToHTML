@@ -1,18 +1,9 @@
-\item {
-    Et un item complexe.
+\define {\gas }{ Grammaires et Analyse Syntaxique }
+\define {\gsa }{ Grammaires et Analyse Syntaxique Élémentaire }
+\define {\BleuCanard}{048B9A}
+\begindocument
 
-    Il contient :
 
-    \item des paragraphes,
-    \item et des sous - items.
-    \item {
-        La on discute
+** Gras * et Italique * **
 
-        \item des sous - sous - items.
-        \item des sous - sous - items.
-    }
-
-    \color{FF0000}{en rouge}
-
-    *texte en italique* **et en gras**.
-}
+\enddocument

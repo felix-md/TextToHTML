@@ -13,6 +13,6 @@
 
 (executable
  (name main)
- (modules interpreteur main parser lexer ast) 
+ (modules interpreteur main parser lexer ast utils) 
  )
  
