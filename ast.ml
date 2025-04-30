@@ -1,5 +1,12 @@
+
+
 type document = 
-Document of element list (* un document est une suite d'éléments *)
+Document of header list * element list (* un document est une suite d'éléments *)
+
+
+and header = 
+  (* TODO: Utiliser une hashmap *)
+  | Header of string * text_element list 
 
 (* Les element représentent les différentes parties du document *)
 and element =
@@ -16,6 +23,7 @@ and list_item =
 (* Les éléments text_element permettent de représenter le texte à l'intérieur des blocs *)
 and text_element =          (* Une chaîne de caractères (un mot ou une suite de caractères sans espaces clés) *)
   | Word of string
+  | Macro of string
   | Italic of text_element list              (* Texte en italique, encapsulé dans '*' *)
   | Bold of text_element list                (* Texte en gras, encapsulé dans '**' *)
   | Link of (text_element list) * string       (* Lien : texte à afficher et URL *)
@@ -42,6 +50,7 @@ and as_string_text_element = function
   | Bold t -> Printf.sprintf "**%s**" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
   | Link (t, url) -> Printf.sprintf "[%s](%s)" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") url
   | Color (c, t) -> Printf.sprintf "\\color{%s}{%s}" c (List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
+  | Macro s -> Printf.sprintf "\\%s" s
   
 
 

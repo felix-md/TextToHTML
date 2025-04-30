@@ -1,18 +1,11 @@
-\item {
-    Et un item complexe.
+\define {\gas }{ *Grammaires et Analyse Syntaxique* }
+\define {\BleuCanard }{048B9A }
+\define {\RougeCanard }{C72C41 }
+\begindocument
 
-    Il contient :
+## Compte rendu du projet de \gaa
 
-    \item des paragraphes,
-    \item et des sous - items.
-    \item {
-        La on discute
+\item Nous avons implémenté des * macros * ,
+\item et de \color {\BleuCanard }{ jolies couleurs } !
 
-        \item des sous - sous - items.
-        \item des sous - sous - items.
-    }
-
-    \color{FF0000}{en rouge}
-
-    *texte en italique* **et en gras**.
-}
+\enddocument

@@ -1,12 +1,13 @@
 
 open Parser
+open Ast
 
 
 let lexbuf = Lexing.from_channel stdin 
 
 
 let  to_string = function
-   WORD s -> Printf.sprintf "WORD(%s)" s
+  | WORD s -> Printf.sprintf "WORD(%s)" s
   | ITEM -> "ITEM"
   | TITLE -> "TITLE"
   | SUBTITLE -> "SUBTITLE"
@@ -21,6 +22,12 @@ let  to_string = function
   | RBRACE -> "RBRACE"
   | D_EOL -> "D_EOL"
   | EOF -> "EOF"
+  | DEFINE -> "DEFINE"
+  | B_DOC -> "B_DOC"
+  | E_DOC -> "E_DOC"
+  | MACRO s -> Printf.sprintf "MACRO(%s)" s
+
+
   
 let rec print_all_tokens lexbuf =
   let token = Lexer.main lexbuf in 
@@ -69,13 +76,14 @@ let () =
   (* Analyser l'entrée et construire l'AST *)
   let ast = Parser.input Lexer.main lexbuf2 in
   match ast with
-  | Document e ->
+  |Document (h,e) ->
+      (Printf.printf "Header : \n";
       Printf.printf "%s\n" (Ast.as_string e);
       if String.equal !file "" then
           (* Créer le fichier HTML par défaut *)
-          Interpreteur.createFile  e
+          (Interpreteur.createFile h e)
       else
         (* Créer le fichier HTML *)
-        Interpreteur.createFile ~file:!file e
+        (Interpreteur.createFile ~file:!file h e))
         
 
