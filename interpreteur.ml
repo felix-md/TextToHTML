@@ -56,7 +56,7 @@ and toHTML_text_element macros = function
   | Macro s -> let macro = find_macro macros s in
     (match macro with
     | Header (_, value) -> 
-      Printf.sprintf "%s" (remove_tags (toHTML macros value)))
+      Printf.sprintf "%s" ((List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "")))
 
   | Italic t -> Printf.sprintf "<em>%s</em>" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
   | Bold t -> Printf.sprintf "<strong>%s</strong>" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
@@ -76,18 +76,14 @@ and toHTML_text_element macros = function
       in
       match macro with
       | Header (_, value) -> 
-        Printf.printf "Value : %s\n" (List.fold_right (fun elt str -> toHTML macros elt ^ str) [value] "");
+        Printf.printf "Value : %s\n" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "");
         (* On remplace la couleur par la valeur de la macro *)
 
-        let macroValue = (List.fold_right (fun elt str -> toHTML macros elt ^ str) [value] "")
+        let macroValue = (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "")
       in 
-      
-        Printf.printf "Macro Value : %s\n Après tag : %s\n"
-        macroValue (remove_tags macroValue);
    
-        Printf.sprintf "<span style=\"color:#%s\">%s</span>" (remove_tags macroValue) (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") ) 
+        Printf.sprintf "<span style=\"color:#%s\">%s</span>" ( macroValue) (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") ) 
     else (
-      Printf.printf "on est dans le else\n";
      
     Printf.sprintf "<span style=\"color:#%s\">%s</span>" c (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") ))
 
@@ -95,7 +91,7 @@ and toHTML_text_element macros = function
 let print_macros macros =
     Printf.printf "Macros :\n";
     List.iter (function
-      | Ast.Header (name, value) -> Printf.printf "%s : %s\n" name (List.fold_right (fun elt str -> toHTML macros elt ^ str) [value] "")
+      | Ast.Header (name, value) -> Printf.printf "%s : %s\n" name (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "")
     ) macros
 
 

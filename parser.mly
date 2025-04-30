@@ -100,10 +100,10 @@ body: header= list_header B_DOC elements = list_elements E_DOC { Document (heade
 list_header : headers = list(header) {headers}
 
 header:
-| DEFINE LBRACE macro=MACRO RBRACE LBRACE value=list_elements RBRACE { Header (macro, value) }
+| DEFINE LBRACE macro=MACRO RBRACE LBRACE value=nonempty_list(text_element) RBRACE { Header (macro, value) }
 
 
-list_elements: elements = separated_list(D_EOL, element) {elements}
+list_elements: elements = separated_nonempty_list(D_EOL, element) {elements}
 
 element:
 | t = title {Title t}
@@ -124,7 +124,7 @@ item_list:
 | i = list(item) {i}
 
 item:
-| ITEM LBRACE i = separated_list(D_EOL, element) RBRACE {ComplexItem i}
+| ITEM LBRACE i = separated_nonempty_list(D_EOL, element) RBRACE {ComplexItem i}
 | ITEM i = nonempty_list(text_element) {SimpleItem i}
 
 

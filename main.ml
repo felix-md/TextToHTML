@@ -84,6 +84,6 @@ let () =
           (Interpreteur.createFile h e)
       else
         (* Créer le fichier HTML *)
-        (Interpreteur.createFile h e))
+        (Interpreteur.createFile ~file:!file h e))
         
 

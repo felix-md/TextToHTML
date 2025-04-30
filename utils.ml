@@ -38,17 +38,25 @@ let hamming macros m =
  * @return La chaîne de caractères sans les balises
  *)
 let remove_tags str =
-  (* remove html tags *)
-  let rec aux str acc =
-  match str with
-  | "" -> acc
-  | _ ->
+  (* Remove only the first tag (opening and closing) *)
+  let aux str =
     if String.contains str '<' then
-      let i = String.index str '<' in
-      let j = String.index str '>' in
-      let before = String.sub str 0 i in
-      let after = String.sub str (j + 1) (String.length str - j - 1) in
-      aux after (acc ^ before)
-    else acc ^ str
+      let open_tag_start = String.index str '<' in
+      let open_tag_end = String.index_from str open_tag_start '>' in
+      let tag_name = 
+        let tag_content = String.sub str (open_tag_start + 1) (open_tag_end - open_tag_start - 1) in
+        if String.contains tag_content ' ' then
+          String.sub tag_content 0 (String.index tag_content ' ')
+        else tag_content
+      in
+      let close_tag = "</" ^ tag_name ^ ">" in
+      if String.contains_from str (open_tag_end + 1) '<' then
+        let close_tag_start = String.rindex str '<' in
+        let close_tag_end = String.rindex str '>' in
+        if String.sub str close_tag_start (close_tag_end - close_tag_start + 1) = close_tag then
+          String.sub str (open_tag_end + 1) (close_tag_start - open_tag_end - 1)
+        else str
+      else str
+    else str
   in
-  aux str ""
+  aux str

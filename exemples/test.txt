@@ -1,9 +1,10 @@
-\define {\gas }{ Grammaires et Analyse Syntaxique }
-\define {\gsa }{ Grammaires et Analyse Syntaxique Élémentaire }
-\define {\BleuCanard}{048B9A}
+\define {\gas }{ *Grammaires et Analyse Syntaxique* }
+\define {\BleuCanard }{048B9A }
 \begindocument
 
+## Compte rendu du projet de \gas
 
-** Gras * et Italique * **
+\item Nous avons implémenté des * macros * ,
+\item et de \color {\BleuCanard }{ jolies couleurs } !
 
 \enddocument

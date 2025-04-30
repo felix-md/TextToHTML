@@ -6,7 +6,7 @@ Document of header list * element list (* un document est une suite d'éléments
 
 and header = 
   (* TODO: Utiliser une hashmap *)
-  | Header of string * element list 
+  | Header of string * text_element list 
 
 (* Les element représentent les différentes parties du document *)
 and element =
