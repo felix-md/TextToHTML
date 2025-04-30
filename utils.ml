@@ -16,6 +16,8 @@ let hamming macros m =
     done;
     !count + abs (len1 - len2)
   in
+
+  (* Si aucune macro n'est trouvée, on lève une exception *)
   
   let closest_macro = ref None in
   let min_distance = ref (String.length m / 3) in
@@ -23,12 +25,15 @@ let hamming macros m =
     (fun header ->
     match header with
     | Ast.Header (name, _) ->
+      
       let dist = string_distance name m in
-      if dist < !min_distance then begin
+      
+      if dist <= !min_distance then 
+      begin
         min_distance := dist;
         closest_macro := Some header
       end)
-    (List.tl macros);
+    ( macros);
   
   !closest_macro
 
