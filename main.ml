@@ -26,6 +26,11 @@ let  to_string = function
   | B_DOC -> "B_DOC"
   | E_DOC -> "E_DOC"
   | MACRO s -> Printf.sprintf "MACRO(%s)" s
+  | RANGE -> "RANGE"
+  | IN -> "IN"
+  | FOR -> "FOR"
+  | NUMBER n -> Printf.sprintf "NUMBER(%d)" n
+  | COMMA -> "COMMA"
 
 
   

@@ -14,7 +14,13 @@ and element =
   | SubTitle of text_element list    (* Correspond à "## <texte>" *)
   | Paragraph of text_element list   (* Un paragraphe de texte *)
   | BulletList of list_item list (* Liste à puces, chaque item étant défini ci-dessous *)
+  | ForLoop  of string * range * element list
 
+
+
+and range =
+  | Range of int * int
+  | Data of text_element list
 (* Les items de liste : simple ou complexe (avec imbriquement de plusieurs blocs) *)
 and list_item =
   | SimpleItem of text_element list  (* Un item simple, directement un texte text_element *)
@@ -39,6 +45,11 @@ let rec (as_string) = function
   | SubTitle t :: rest -> Printf.sprintf "##(%s)\n" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") ^ as_string rest
   | Paragraph t :: rest -> Printf.sprintf "(%s)\n" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "") ^ as_string rest
   | BulletList items :: rest -> Printf.sprintf "(%s)\n" (String.concat "\n" (List.map as_string_list_item items)) ^ as_string rest
+
+  | ForLoop (s, r, items) :: rest -> Printf.sprintf "for %s in %s\n%s" s (match r with
+    | Range (a, b) -> Printf.sprintf "%d..%d" a b
+    | Data l -> Printf.sprintf "%s" (List.fold_right (fun elt str -> as_string_text_element elt ^ str) l "")) (String.concat "\n" (List.map as_string [items])) ^ as_string rest
+  
 and as_string_list_item = function
   | SimpleItem t -> Printf.sprintf "\\item %s" ( List.fold_right (fun elt str -> as_string_text_element elt ^ str) t "")
   | ComplexItem items -> Printf.sprintf "\\item {%s}" (String.concat "\n" [ as_string items])

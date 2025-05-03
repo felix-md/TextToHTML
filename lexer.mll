@@ -2,10 +2,14 @@
     open Parser
 }
 let layout = [' ' '\t']
-let word = [ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t' '{' '}']+
+let word = [ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t' '{' '}' ',']+
+
+let word_with_comma =
+[ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t' '{' '}']+
 let words = (word + layout)+
 
 let macro = ['a'-'z' 'A'-'Z']+
+let number = ['0'-'9']+
 
 let separator = (layout* '\n')(layout* '\n')+
 (* des espaces et des tabulation, puis un \n, puis au moins un \n entrecoupé d'espaces ou de tabulation *)
@@ -29,8 +33,13 @@ rule main = parse
 | ")" {RPAREN}
 | "{" {LBRACE}
 | "}" {RBRACE}
+| "," {COMMA}
 | "\\color" {COLOR}
+| "\\for" {FOR}
+| "range" {RANGE}
+| "in" {IN}
 | "\\" macro { MACRO (Lexing.lexeme lexbuf) }
+| number {NUMBER(int_of_string (Lexing.lexeme lexbuf))}
 | word {WORD(Lexing.lexeme lexbuf) }    
 | separator { D_EOL }
 | layout+ {main lexbuf}

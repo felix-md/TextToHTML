@@ -43,6 +43,51 @@ let rec toHTML (macros : Ast.header list) = function
   | SubTitle t :: rest -> Printf.sprintf "<h2>%s</h2>\n%s" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") (toHTML macros rest)
   | Paragraph t :: rest -> Printf.sprintf "<p>%s</p>\n%s" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") (toHTML macros rest)
   | BulletList items :: rest -> Printf.sprintf "<ul>\n%s</ul>\n%s" (String.concat "\n" (List.map (toHTML_list_item macros) items)) (toHTML macros rest)
+  | ForLoop (s, r, items) :: rest -> 
+    begin
+    match r with
+    | Range (n_start,n_end) ->
+     Printf.sprintf "%s\n%s" (toHTML_Range macros (s, n_start, n_end, items)) (toHTML macros rest)
+    | Data lst -> 
+      Printf.sprintf "%s\n%s" (toHTML_Data macros (s,lst,items)) (toHTML macros rest)
+    end
+
+
+
+(* Le plan :
+1- Ajouter temporairement la valeur de l'itérateur aux macros en changeant a chaque passage
+2- L'enlever une fois que tout est fini
+3- Voir le cas ou la macro est déjà définie? erreur d'office je pense *)
+
+(* Fonctions auxiliaires pour les for_loop *)
+and toHTML_Range macros  = function
+  | (s, n_start, n_end, items) -> 
+    let rec aux n acc =
+      if n > n_end then acc
+      else
+        let macros = Ast.Header (s, [Word (string_of_int n)]) :: macros in
+        let items = List.map (toHTML macros) [items] in
+        let str = String.concat "\n" items in
+        aux (n + 1) (acc ^ str)
+    in
+    aux n_start ""
+
+
+and toHTML_Data macros = function
+| s,lst,items ->
+  let rec aux lst acc = 
+    match lst with
+    | [] -> acc
+    | h::t ->
+      let macros = Ast.Header (s, [h]) :: macros in
+      let items = List.map (toHTML macros) [items] in
+      let str = String.concat "\n" items in
+      aux t (acc ^ str)
+  in
+  aux lst ""
+
+
+
 
 (* Fonction auxiliaire pour les list_item *)
 and toHTML_list_item  macros = function
@@ -52,7 +97,11 @@ and toHTML_list_item  macros = function
 
 (* Fonction auxiliaire pour les text_element *)
 and toHTML_text_element macros = function
-  | Word s -> Printf.sprintf "%s " s
+  | Word s -> 
+    if  s = "," then 
+      Printf.sprintf "%s" s
+  else 
+    Printf.sprintf " %s" s
   | Macro s -> let macro = find_macro macros s in
     (match macro with
     | Header (_, value) -> 

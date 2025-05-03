@@ -1,11 +1,26 @@
 \define {\gas }{ *Grammaires et Analyse Syntaxique* }
 \define {\BleuCanard }{048B9A }
-\define {\RougeCanard }{C72C41 }
+\define {\BleuCanard }{C72C41 }
+\define {\i }{text}
 \begindocument
 
-## Compte rendu du projet de \gaa
+\for \i in range(1, 3) {
 
-\item Nous avons implémenté des * macros * ,
-\item et de \color {\BleuCanard }{ jolies couleurs } !
+
+    \item \i kilomètres
+    \item ça use les semelles
+
+
+}
+
+
+\for \e in {a , b , c, d} {
+
+    \item \e
+
+}
+
+texte après le, code avec \BleuCanard
+
 
 \enddocument
