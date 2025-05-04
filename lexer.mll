@@ -3,16 +3,10 @@
 }
 let layout = [' ' '\t']
 let word = [ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t' '{' '}' ',']+
-
-let word_with_comma =
-[ ^ '*' '#' '\\' '[' ']' '(' ')' ' ' '\n''\t' '{' '}']+
-let words = (word + layout)+
-
 let macro = ['a'-'z' 'A'-'Z']+
 let number = ['0'-'9']+
-
 let separator = (layout* '\n')(layout* '\n')+
-(* des espaces et des tabulation, puis un \n, puis au moins un \n entrecoupé d'espaces ou de tabulation *)
+
 
 
 rule main = parse
@@ -22,9 +16,18 @@ rule main = parse
 | "\\begindocument" {B_DOC}
 | "\\enddocument" {E_DOC}
 | "\\define" {DEFINE}
+| "\\boolean" {BOOLEAN}
+| "\\if" {IF}
+| "\\else" {ELSE}
+| "true" {TRUE}
+| "false" {FALSE}
+| "#"number {
+  let s = Lexing.lexeme lexbuf in
+  let num_str = String.sub s 1 (String.length s - 1) in
+  PARAM_NUM(int_of_string num_str)
+}
 | "##" {SUBTITLE}
 | "#" {TITLE}
-
 | "**" {HEAVY_STAR}
 | "*" {ITALIC_STAR}
 | "[" {LBRACKET}
