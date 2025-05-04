@@ -8,19 +8,35 @@
 Le projet doit être rendu \veryImportant{avant} la date limite !
 
 \if \longue {
+
+
     \gas
+    
 } \else {
+
     else
 }
 
 \for \etudiant in { Diego , Amina , Liam , Kelya , Bogdan } {
+
+
     \item \etudiant
+
+
 }
 
 
 \for \i in range(1, 10) {
+
+
 \i kilomètre à pieds, ça use, ça use...
+
+
 }
 
 \color{\BleuCanard}{jolies couleurs}
+
+
+
+
 \enddocument

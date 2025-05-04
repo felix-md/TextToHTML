@@ -21,7 +21,7 @@ open Ast
 
 input: doc = body EOF {doc}
 
-body: header= list_header B_DOC  elements = list_elements
+body: header= list_header option(D_EOL) B_DOC  elements = list_elements
 E_DOC { 
   (* Créer une hashtable à partir de la liste *)
   let macros_table = Hashtbl.create (List.length header) in
@@ -58,10 +58,9 @@ boolean:
 
 
 
-
-list_elements: elements = separated_nonempty_list(D_EOL, element) {elements}
-
-
+list_elements : 
+| e = element option(D_EOL) {[e]}
+| e = element D_EOL t=list_elements {e :: t}
 
 element:
 | t = title {Title t}
@@ -79,15 +78,15 @@ element:
 
 
 if_statement: 
- IF m=MACRO LBRACE cond = list_elements RBRACE {
+ IF m=MACRO LBRACE option(D_EOL) cond = list_elements RBRACE {
       (m, cond, None)
  }
-| IF m=MACRO LBRACE cond = list_elements RBRACE ELSE LBRACE else_body = list_elements RBRACE {
+| IF m=MACRO LBRACE option(D_EOL) cond = list_elements RBRACE ELSE LBRACE option(D_EOL) else_body = list_elements RBRACE {
       (m, cond, Some else_body)
  }
 
 for_loop:
-| FOR m=MACRO IN r=range LBRACE  body=list_elements  RBRACE {  (m, r, body) }
+| FOR m=MACRO IN r=range LBRACE option(D_EOL) body=list_elements  RBRACE {  (m, r, body) }
 
 
 range:
@@ -106,7 +105,7 @@ item_list:
 |  i = nonempty_list(item)  {i}
 
 item:
-| ITEM LBRACE i = separated_nonempty_list(D_EOL, element) RBRACE {ComplexItem i}
+| ITEM LBRACE i = list_elements RBRACE {ComplexItem i}
 | ITEM i = nonempty_list(text_element) {SimpleItem i}
 
 
