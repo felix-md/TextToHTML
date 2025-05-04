@@ -1,43 +1,32 @@
-
 open Ast
 
-open Utils
 
 
 
 
-(* TODO: gérer le fait de mettre ou non les balises *)
-(* ?mettre un argument `in` pour savoir dans quel balise on est *)
 
-let find_macro (macros: Ast.header list )s = 
+let find_macro (macros) s = 
   try
-    let macro = 
-      List.find (function
-        | Ast.Header (name, _) -> name = s
-       ) macros    in
-    macro
+    Hashtbl.find macros s
   with Not_found -> 
     Printf.printf "Macro %s not defined\n" s;
-    let closest_macro = hamming macros s  in
+    let closest_macro = Utils.hamming_hashtbl macros s in
     match closest_macro with
     | Some header  -> 
-      let Ast.Header (name, _) = header in
-      Printf.printf "Did you mean %s ?\n" name;
-      (* If we want to suggest but not use the closest macro, still fail *)
+      Printf.printf "Did you mean %s ?\n" (match header with
+        | Ast.Header (name, _) 
+        | Ast.Boolean (name, _) 
+        | Ast.HeaderParam (name, _, _) -> name);
       failwith (Printf.sprintf "Macro not defined")
     | None ->
       Printf.printf "No similar macro found\n";
-      
-    
-      (* Si aucune macro n'est trouvée, on lève une exception *)
-    
       failwith (Printf.sprintf "Macro not defined")
 
 
 (** [toHTML elements] convertis une list d'element en une chaine de caractère.
   @param elements La liste des elements a convertir.
   @return une chaine de caractère représentant leur représentation HTML *)
-let rec toHTML (macros : Ast.header list) = function
+let rec toHTML (macros) = function
   | [] -> ""
   | Ast.Title t :: rest -> Printf.sprintf "<h1>%s</h1>\n%s" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") (toHTML macros rest)
   | SubTitle t :: rest -> Printf.sprintf "<h2>%s</h2>\n%s" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") (toHTML macros rest)
@@ -51,13 +40,28 @@ let rec toHTML (macros : Ast.header list) = function
     | Data lst -> 
       Printf.sprintf "%s\n%s" (toHTML_Data macros (s,lst,items)) (toHTML macros rest)
     end
+  | IfStmt (s, if_body, else_body) :: rest ->
+    let macro = find_macro macros s in
+    match macro with
+    | HeaderParam (_, _, _) ->
+      Printf.printf "Un booléen se défini avec \\boolean {<nom>} {<valeur>}\n";
+      Printf.printf "Macro %s is not a boolean\n" s;
+      failwith (Printf.sprintf "Macro %s is not a boolean\n" s)
+    | Header (_,_) ->
+      Printf.printf "Un booléen se défini avec \\boolean {<nom>} {<valeur>}\n";
+      Printf.printf "Macro %s is not a boolean\n" s;
+      failwith (Printf.sprintf "Macro %s is not a boolean\n" s)
+    | Boolean (_, value) ->
+      if value then 
+        Printf.sprintf "%s\n%s" (String.concat "" (List.map (toHTML macros) [if_body])) (toHTML macros rest)
+      else
+        match else_body with
+        | Some else_body -> Printf.sprintf "%s\n%s" (String.concat "\n" (List.map (toHTML macros) [else_body])) (toHTML macros rest)
+        | None -> toHTML macros rest
 
 
 
-(* Le plan :
-1- Ajouter temporairement la valeur de l'itérateur aux macros en changeant a chaque passage
-2- L'enlever une fois que tout est fini
-3- Voir le cas ou la macro est déjà définie? erreur d'office je pense *)
+
 
 (* Fonctions auxiliaires pour les for_loop *)
 and toHTML_Range macros  = function
@@ -65,7 +69,8 @@ and toHTML_Range macros  = function
     let rec aux n acc =
       if n > n_end then acc
       else
-        let macros = Ast.Header (s, [Word (string_of_int n)]) :: macros in
+        let macros = Hashtbl.copy macros in
+        Hashtbl.add macros s (Ast.Header (s, [Word (string_of_int n)]));
         let items = List.map (toHTML macros) [items] in
         let str = String.concat "\n" items in
         aux (n + 1) (acc ^ str)
@@ -79,7 +84,8 @@ and toHTML_Data macros = function
     match lst with
     | [] -> acc
     | h::t ->
-      let macros = Ast.Header (s, [h]) :: macros in
+      let macros = Hashtbl.copy macros in
+      Hashtbl.add macros s (Ast.Header (s, [h]));
       let items = List.map (toHTML macros) [items] in
       let str = String.concat "\n" items in
       aux t (acc ^ str)
@@ -102,45 +108,95 @@ and toHTML_text_element macros = function
       Printf.sprintf "%s" s
   else 
     Printf.sprintf " %s" s
-  | Macro s -> let macro = find_macro macros s in
-    (match macro with
-    | Header (_, value) -> 
-      Printf.sprintf "%s" ((List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "")))
-
+  | Macro (s, args) -> let macro = find_macro macros s in
+    begin
+    match args, macro with
+    | None, Header (_, value) -> 
+      Printf.sprintf "%s" ((List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value ""))
+    | None, Boolean (_, value) ->
+      Printf.sprintf "%b" value
+    | None, HeaderParam (name, _, param) ->
+      failwith (Printf.printf "%s Macro take %d parameters\n" name param;
+        Printf.sprintf "Macro %s take %d parameters\n" name param;)
+    | Some args, HeaderParam (name, value, param) -> 
+      begin
+      if List.length args <> param then
+        failwith (Printf.printf "Macro %s take %d parameters\n" name param;
+          Printf.sprintf "Macro %s take %d parameters\n" name param;)
+      else
+        toHTML_params_macro macros value args;
+      end
+    | Some _, _ -> Printf.printf "%s macro don't take parameters\n" s;
+    failwith (Printf.sprintf  "%s macro don't take parameters\n" s);
+      end
+  | ParamNum n -> Printf.sprintf "%d" n
   | Italic t -> Printf.sprintf "<em>%s</em>" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
   | Bold t -> Printf.sprintf "<strong>%s</strong>" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
   | Link (t, url) -> Printf.sprintf "<a href=\"%s\">%s</a>" url (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
   | Color (c, t) -> (
-    Printf.printf "Color : %s\n" c;
-    (* Vérifie si la couleur est au format hexadécimal *)
-    (* Vérifie si la couleur est définie dans une macro *)
     
-    (* Vérifie si la couleur est au format hexadécimal *)
-    if String.length c <> 6 || not (String.for_all (fun x-> x >= '0' && x <= '9' || (x >= 'a' && x <= 'f') || (x >= 'A' && x <= 'F')) c) then (
-      (* Si c'est pas au bon format on vérifie les macros *)
-      let macro = 
-        try find_macro macros c 
-        with Not_found -> 
-          failwith (Printf.sprintf "Invalid color format. Use hex format (RRGGBB) without the #.\n")  
-      in
-      match macro with
-      | Header (_, value) -> 
-        Printf.printf "Value : %s\n" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "");
-        (* On remplace la couleur par la valeur de la macro *)
 
-        let macroValue = (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "")
-      in 
-   
-        Printf.sprintf "<span style=\"color:#%s\">%s</span>" ( macroValue) (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") ) 
-    else (
-     
-    Printf.sprintf "<span style=\"color:#%s\">%s</span>" c (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") ))
+    let str = toHTML_text_element macros c in
+    let str = String.trim str in
+    (* On vérifie si c est une couleur valide *)
+    if not (Utils.is_a_color str) then (
+      failwith (Printf.sprintf "Invalid color format. Use hex format (RRGGBB) without the #.\n")
+    )
+    else
+      Printf.sprintf "<span style=\"color:#%s\">%s</span>" str (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "") )
+
+and toHTML_params_macro macros value args =
+  (* Remplace les ParamNum i par le ième argument de args *)
+  let rec aux value args acc = 
+    match value with
+    | [] -> acc
+    | h::t ->
+      match h with
+      | ParamNum n -> 
+        let arg = List.nth args (n - 1) in
+        Printf.sprintf "%s" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) [arg] "")
+        ^ aux t args acc
+
+      | Word s -> 
+        s ^ aux t args acc
+      | Macro (_, _) ->
+        let macro_result = toHTML_text_element macros h in
+        macro_result ^ aux t args acc
+      | Italic inner_elements ->
+        (* Traiter les éléments intérieurs avec la même fonction aux *)
+        Printf.sprintf "<em>%s</em>" (aux inner_elements args "")
+        ^ aux t args acc
+      | Bold inner_elements ->
+        (* Traiter les éléments intérieurs avec la même fonction aux *)
+        Printf.sprintf "<strong>%s</strong>" (aux inner_elements args "")
+        ^ aux t args acc
+      | Link (inner_elements, url) ->
+        (* Traiter les éléments intérieurs avec la même fonction aux *)
+        Printf.sprintf "<a href=\"%s\">%s</a>" url (aux inner_elements args "")
+        ^ aux t args acc
+      | Color (c, inner_elements) ->
+        
+        let str = toHTML_text_element macros c in
+        let str = String.trim str in
+        (* On vérifie si c est une couleur valide *)
+        if not (Utils.is_a_color str) then (
+          failwith (Printf.sprintf "Invalid color format. Use hex format (RRGGBB) without the #.\n")
+        )
+        else
+        (* Traiter les éléments intérieurs avec la même fonction aux *)
+        Printf.sprintf "<span style=\"color:#%s\">%s</span>" str (aux inner_elements args "")
+        ^ aux t args acc
+  in  
+  aux value args ""
 
 
 let print_macros macros =
     Printf.printf "Macros :\n";
-    List.iter (function
-      | Ast.Header (name, value) -> Printf.printf "%s : %s\n" name (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "")
+    Hashtbl.iter (fun name macro ->
+      match macro with
+      | Ast.Header (_, value) -> Printf.printf "%s : %s\n" name (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "")
+      | Ast.Boolean (_, value) -> Printf.printf "%s : %b\n" name value
+      | Ast.HeaderParam (_, value, param) -> Printf.printf "%s : %s (%d)\n" name (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) value "") param
     ) macros
 
 
@@ -164,7 +220,6 @@ let header oc =
 let createFile ?(file = "index") macros ast= 
 
   print_macros macros;
-(* TODO : Gérer les macro et les remplacer par leur vrai valeurs *)
   let file = if Filename.check_suffix file ".html" then file else file ^ ".html" in
   let oc = open_out file in
   header oc;
@@ -173,4 +228,4 @@ let createFile ?(file = "index") macros ast=
   Printf.fprintf oc "</body>\n";
   Printf.fprintf oc "</html>\n";
   close_out oc;
-  Printf.printf "File %s created\n" file;
+  Printf.printf "File %s created\n" file

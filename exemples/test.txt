@@ -1,26 +1,26 @@
-\define {\gas }{ *Grammaires et Analyse Syntaxique* }
-\define {\BleuCanard }{048B9A }
-\define {\BleuCanard }{C72C41 }
-\define {\i }{text}
+\define{\veryImportant}[1]{---> **\color{FF00FF}{#1}** <---}
+\define{\gas}{5 escaliers}
+\boolean{\longue}{true}
+\define{\lo}{true}
+\define{\etudiant}{felix}
+\define{\BleuCanard}{048B9A}
 \begindocument
+Le projet doit être rendu \veryImportant{avant} la date limite !
 
-\for \i in range(1, 3) {
+\if \longue {
+    \gas
+} \else {
+    else
+}
 
-
-    \item \i kilomètres
-    \item ça use les semelles
-
-
+\for \etudiant in { Diego , Amina , Liam , Kelya , Bogdan } {
+    \item \etudiant
 }
 
 
-\for \e in {a , b , c, d} {
-
-    \item \e
-
+\for \i in range(1, 10) {
+\i kilomètre à pieds, ça use, ça use...
 }
 
-texte après le, code avec \BleuCanard
-
-
+\color{\BleuCanard}{jolies couleurs}
 \enddocument

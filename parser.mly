@@ -2,11 +2,11 @@
 open Ast
 %}
 
-%token ITEM  TITLE SUBTITLE HEAVY_STAR ITALIC_STAR  LBRACKET RBRACKET LPAREN RPAREN  D_EOL EOF COLOR LBRACE RBRACE B_DOC E_DOC DEFINE FOR IN RANGE  COMMA
+%token ITEM  TITLE SUBTITLE HEAVY_STAR ITALIC_STAR  LBRACKET RBRACKET LPAREN RPAREN  D_EOL EOF COLOR LBRACE RBRACE B_DOC E_DOC DEFINE BOOLEAN FOR IN RANGE  COMMA TRUE FALSE IF ELSE
 %token<string> WORD MACRO
-%token<int> NUMBER
+%token<int> NUMBER PARAM_NUM
 
-%left D_EOL
+
 
 
 
@@ -16,18 +16,31 @@ open Ast
 
 
 
-//TODO : macro peuvent aussi être des nombres
 
 
-
-
-//? Version Propre :
 
 input: doc = body EOF {doc}
 
-body: header= list_header B_DOC option(D_EOL) elements = list_elements
-E_DOC { Document (header, elements) }
-| elements = list_elements { Document ([], elements) }
+body: header= list_header B_DOC  elements = list_elements
+E_DOC { 
+  (* Créer une hashtable à partir de la liste *)
+  let macros_table = Hashtbl.create (List.length header) in
+  List.iter (fun h -> 
+    match h with
+    | Header (name, _) 
+    | Boolean (name, _) 
+    | HeaderParam (name, _, _) -> 
+    if Hashtbl.mem macros_table name then
+      failwith ("Duplicate macro definition: " ^ name)
+    else
+      Hashtbl.add macros_table name h
+  ) header;
+  Document (macros_table, elements) 
+}
+| elements = list_elements { 
+  (* Document sans macros *)
+  Document (Hashtbl.create 0, elements) 
+}
 
 
 list_header : headers = list(header) {headers}
@@ -35,17 +48,18 @@ list_header : headers = list(header) {headers}
 header:
 | DEFINE LBRACE macro=MACRO RBRACE LBRACE value=nonempty_list(text_element) RBRACE { Header (macro, value) }
 
+| DEFINE LBRACE macro=MACRO RBRACE LBRACKET n=NUMBER RBRACKET LBRACE value=nonempty_list(text_element) RBRACE  { HeaderParam (macro, value, n) }
+| BOOLEAN LBRACE macro=MACRO RBRACE LBRACE value=boolean RBRACE { Boolean (macro, value) }
 
-// list_elements: elements = separated_nonempty_list(D_EOL, element) {elements}
-list_elements:
-  | e = element { [e] }  // Un seul élément (sans D_EOL à la fin)
-  | e = element D_EOL rest = list_elements_after_deol { e :: rest }  // Élément avec D_EOL
 
-// Règle auxiliaire pour gérer ce qui vient après un D_EOL
-list_elements_after_deol:
-  | { [] }  // IMPORTANT: peut être vide (D_EOL sans élément qui suit - fin de liste)
-  | e = element { [e] }  // Un élément simple
-  | e = element D_EOL rest = list_elements_after_deol { e :: rest }
+boolean:
+| TRUE {true}
+| FALSE {false}
+
+
+
+
+list_elements: elements = separated_nonempty_list(D_EOL, element) {elements}
 
 
 
@@ -58,10 +72,22 @@ element:
       let (m,r,body) = loop in 
       ForLoop (m, r, body)
 }
+| if_stmt = if_statement {
+      let (cond, if_body, else_body) = if_stmt in
+      IfStmt (cond, if_body, else_body)
+}
 
+
+if_statement: 
+ IF m=MACRO LBRACE cond = list_elements RBRACE {
+      (m, cond, None)
+ }
+| IF m=MACRO LBRACE cond = list_elements RBRACE ELSE LBRACE else_body = list_elements RBRACE {
+      (m, cond, Some else_body)
+ }
 
 for_loop:
-| FOR m=MACRO IN r=range LBRACE option(D_EOL) body=list_elements option(D_EOL) RBRACE {  (m, r, body) }
+| FOR m=MACRO IN r=range LBRACE  body=list_elements  RBRACE {  (m, r, body) }
 
 
 range:
@@ -77,7 +103,7 @@ paragraph:
 | p = nonempty_list(text_element) {p}
 
 item_list:
-| option(D_EOL) i = nonempty_list(item) option(D_EOL) {i}
+|  i = nonempty_list(item)  {i}
 
 item:
 | ITEM LBRACE i = separated_nonempty_list(D_EOL, element) RBRACE {ComplexItem i}
@@ -119,12 +145,25 @@ text_element_except_italic:
 
 text:
 | w = WORD {Word w}
-| m = MACRO {Macro m}
+| m = MACRO  args=list_arg  { Macro (m, Some args) }
+| m = MACRO {Macro (m, None)}
+| n= PARAM_NUM {ParamNum n}
+| n= NUMBER {Word (string_of_int n)}
 | COMMA {Word ","}
+| TRUE {Word "true"}
+| FALSE {Word "false"}
+
+
+list_arg:
+| args = nonempty_list(arg) {args}
+
+arg: LBRACE w=text RBRACE {w}
+
+
 
 color:
-| COLOR LBRACE color = text RBRACE LBRACE value = nonempty_list(text_element_except_color) RBRACE { let color_string = match color with Word s | Macro s -> s | _ -> failwith "Invalid color name type" in
-      Color (color_string, value) }
+| COLOR LBRACE color = text RBRACE LBRACE value = nonempty_list(text_element_except_color) RBRACE { 
+      Color (color, value) }
 
 bold_text:
 | HEAVY_STAR i = nonempty_list(text_element_except_bold) HEAVY_STAR {Bold i}

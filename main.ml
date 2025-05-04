@@ -31,6 +31,15 @@ let  to_string = function
   | FOR -> "FOR"
   | NUMBER n -> Printf.sprintf "NUMBER(%d)" n
   | COMMA -> "COMMA"
+  | TRUE -> "TRUE"
+  | FALSE -> "FALSE"
+  | BOOLEAN -> "BOOLEAN"
+  | IF -> "IF"
+  | ELSE -> "ELSE"
+  | PARAM_NUM n -> Printf.sprintf "PARAM_NUM(%d)" n
+
+
+
 
 
   
