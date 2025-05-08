@@ -8,7 +8,7 @@ open Ast
 
 
 
-
+// TODO: gérer les erreurs proprement pour indiquer la ligne et le type d'erreur a l'utilisateur
 
 %start<document> input
 %%
@@ -23,6 +23,7 @@ input: doc = body EOF {doc}
 
 body: header= list_header option(D_EOL) B_DOC  elements = list_elements
 E_DOC { 
+  Utils.check_header (List.rev header);
   (* Créer une hashtable à partir de la liste *)
   let macros_table = Hashtbl.create (List.length header) in
   List.iter (fun h -> 
@@ -32,7 +33,7 @@ E_DOC {
     | HeaderParam (name, _, _) -> 
     if Hashtbl.mem macros_table name then
       failwith ("Duplicate macro definition: " ^ name)
-    else
+    else 
       Hashtbl.add macros_table name h
   ) header;
   Document (macros_table, elements) 

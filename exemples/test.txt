@@ -1,9 +1,14 @@
 \define{\veryImportant}[1]{---> **\color{FF00FF}{#1}** <---}
 \define{\gas}{5 escaliers}
+\define{\a}{A}
 \boolean{\longue}{true}
 \define{\lo}{true}
+\define{\aa}{\a \a}
 \define{\etudiant}{felix}
 \define{\BleuCanard}{048B9A}
+\define{\foo}{bar}
+
+
 \begindocument
 Le projet doit être rendu \veryImportant{avant} la date limite !
 
@@ -11,11 +16,21 @@ Le projet doit être rendu \veryImportant{avant} la date limite !
 
 
     \gas
-    
+
 } \else {
 
+
+
+
+    
     else
 }
+
+
+
+FOO : \foo
+
+
 
 \for \etudiant in { Diego , Amina , Liam , Kelya , Bogdan } {
 
@@ -24,6 +39,8 @@ Le projet doit être rendu \veryImportant{avant} la date limite !
 
 
 }
+
+\etudiant
 
 
 \for \i in range(1, 10) {

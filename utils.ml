@@ -1,3 +1,4 @@
+open Ast
 
 
 (** [hamming_hashtbl macros m] Calcule la distance de Hamming entre une macro et les entrées d'une Hashtbl
@@ -50,5 +51,56 @@ let is_a_color c =
                                         (x >= 'A' && x <= 'F')) c
                                         
 
+
+
+
+let rec check_header header =
+  (* Check si les macros utilisé dans les macros sont défini avant *)
+
+  let rec check_value value  =
+    match value with
+    | [] -> None
+    | (Macro (name, _)) :: _ -> Some name 
+    | (Word _) :: t -> check_value t
+    | (Italic elts) :: t -> 
+        (match check_value elts with
+         | Some name -> Some name
+         | None -> check_value t)
+    | (Bold elts) :: t -> 
+        (match check_value elts with
+         | Some name -> Some name
+         | None -> check_value t)
+    | (Link (elts, _)) :: t -> 
+        (match check_value elts with
+         | Some name -> Some name
+         | None -> check_value t)
+    | (Color (color_elts, elts)) :: t -> 
+        (match check_value [color_elts] with
+         | Some name -> Some name
+         | None -> 
+             match check_value elts with
+             | Some name -> Some name
+             | None -> check_value t)
+    | (ParamNum _) :: t -> check_value t
+  in
+  match header with
+  | [] -> ()
+  | Boolean (_,_) :: t -> check_header t
+  | Header (_, value) :: t
+  | HeaderParam (_, value, _) :: t -> begin
+   match (check_value value) with
+      | Some name' -> 
+        if List.exists (function 
+          | Header (n, _) | HeaderParam (n, _, _) | Boolean (n, _) -> n = name'
+        ) t then
+          check_header t
+      else
+          failwith (Printf.sprintf "Macro %s is not defined\n" name')
+      | None -> check_header t
+  end
+       
+    
+
+      
 
 
