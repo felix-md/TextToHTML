@@ -1,9 +1,9 @@
 \define{\veryImportant}[1]{---> **\color{FF00FF}{#1}** <---}
 \define{\gas}{5 escaliers}
-\define{\a}{A}
 \boolean{\longue}{true}
 \define{\lo}{true}
-\define{\aa}{\a \a}
+\define{\a}{A}
+\define{\aa}{\gas \a}
 \define{\etudiant}{felix}
 \define{\BleuCanard}{048B9A}
 \define{\foo}{bar}

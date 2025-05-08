@@ -56,48 +56,44 @@ let is_a_color c =
 
 let rec check_header header =
   (* Check si les macros utilisé dans les macros sont défini avant *)
-
   let rec check_value value  =
     match value with
-    | [] -> None
-    | (Macro (name, _)) :: _ -> Some name 
+    | [] -> []
+    | (Macro (name, _)) :: t-> name :: check_value t
     | (Word _) :: t -> check_value t
-    | (Italic elts) :: t -> 
-        (match check_value elts with
-         | Some name -> Some name
-         | None -> check_value t)
-    | (Bold elts) :: t -> 
-        (match check_value elts with
-         | Some name -> Some name
-         | None -> check_value t)
-    | (Link (elts, _)) :: t -> 
-        (match check_value elts with
-         | Some name -> Some name
-         | None -> check_value t)
+    | (Italic elts) :: t 
+    | (Bold elts) :: t 
+    | (Link (elts, _)) :: t -> check_value elts @ check_value t
     | (Color (color_elts, elts)) :: t -> 
-        (match check_value [color_elts] with
-         | Some name -> Some name
-         | None -> 
-             match check_value elts with
-             | Some name -> Some name
-             | None -> check_value t)
+      check_value [color_elts] @ check_value elts @ check_value t
     | (ParamNum _) :: t -> check_value t
   in
   match header with
   | [] -> ()
   | Boolean (_,_) :: t -> check_header t
   | Header (_, value) :: t
-  | HeaderParam (_, value, _) :: t -> begin
-   match (check_value value) with
-      | Some name' -> 
-        if List.exists (function 
-          | Header (n, _) | HeaderParam (n, _, _) | Boolean (n, _) -> n = name'
-        ) t then
-          check_header t
-      else
-          failwith (Printf.sprintf "Macro %s is not defined\n" name')
-      | None -> check_header t
-  end
+  | HeaderParam (_, value, _) :: t -> 
+    begin
+    let check = check_value value in
+      let all_defined = List.for_all (fun macro_name ->
+        List.exists (function
+          | Header (name, _) -> name = macro_name
+          | HeaderParam (name, _, _) -> name = macro_name
+          | Boolean (name, _) -> name = macro_name
+        ) t
+      ) check in
+      if not all_defined then
+        let undefined_macro = List.find (fun macro_name ->
+          not (List.exists (function
+            | Header (name, _) -> name = macro_name
+            | HeaderParam (name, _, _) -> name = macro_name
+            | Boolean (name, _) -> name = macro_name
+          ) t)
+        ) check in
+        failwith (Printf.sprintf "Error: macro %s used before being defined" undefined_macro);
+     
+    end;
+    check_header t
        
     
 
