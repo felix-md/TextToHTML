@@ -219,7 +219,7 @@ let header oc =
   @return une chaine de caractère représentant leur représentation HTML *)
 let createFile ?(file = "index") macros ast= 
 
-  print_macros macros;
+  (* print_macros macros; *)
   let file = if Filename.check_suffix file ".html" then file else file ^ ".html" in
   let oc = open_out file in
   header oc;

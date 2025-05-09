@@ -80,19 +80,20 @@ let () =
   let input = read_all stdin in
 
   (* Copie de deux lexbuf pour pouvoir afficher les token  et l'ast *)
-  let lexbuf1 = Lexing.from_string input in
+  let _ = Lexing.from_string input in
   let lexbuf2 = Lexing.from_string input in
-  Printf.printf "Tokens : \n\n";
+  (* Printf.printf "Tokens : \n\n"; *)
   (* Afficher tous les tokens*)
-  print_all_tokens lexbuf1;
+  (* print_all_tokens lexbuf1; *)
 
-  Printf.printf "AST : \n\n";
+
   (* Analyser l'entrée et construire l'AST *)
   let ast = Parser.input Lexer.main lexbuf2 in
   match ast with
   |Document (h,e) ->
-      (Printf.printf "Header : \n";
-      Printf.printf "%s\n" (Ast.as_string e);
+      (
+        (* Printf.printf "Header : \n"; *)
+      (* Printf.printf "%s\n" (Ast.as_string e); *)
       if String.equal !file "" then
           (* Créer le fichier HTML par défaut *)
           (Interpreteur.createFile h e)

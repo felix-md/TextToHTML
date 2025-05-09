@@ -21,7 +21,7 @@ open Ast
 
 input: doc = body EOF {doc}
 
-body: header= list_header option(D_EOL) B_DOC  elements = list_elements
+body: option(D_EOL) header= list_header  B_DOC  elements = list_elements
 E_DOC { 
   Utils.check_header (List.rev header);
   (* Créer une hashtable à partir de la liste *)
@@ -43,8 +43,9 @@ E_DOC {
   Document (Hashtbl.create 0, elements) 
 }
 
-
-list_header : headers = list(header) {headers}
+list_header:
+| e = header option(D_EOL) {[e]}
+| e = header option(D_EOL) t = list_header {e :: t}
 
 header:
 | DEFINE LBRACE macro=MACRO RBRACE LBRACE value=nonempty_list(text_element) RBRACE { Header (macro, value) }
