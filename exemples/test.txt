@@ -3,10 +3,9 @@
 \define{\veryImportant}[1]{---> **\color{FF00FF}{#1}** <---}
 
 
-
-
-\define{\gas}{5 escaliers}
 \boolean{\longue}{true}
+\define{\gas}{\longue}
+
 \define{\lo}{true}
 \define{\a}{A}
 \define{\aa}{\gas \a}
