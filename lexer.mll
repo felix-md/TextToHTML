@@ -71,7 +71,7 @@ parse
     D_EOL 
   }
 | layout+ {main lexbuf}
-| "\n" { main lexbuf } 
+| "\n" { nb_line := !nb_line + 1; main lexbuf } 
 | eof { EOF }
 | _ as c { failwith ("Unexpected character: " ^ String.make 1 c ^ " at line : " ^ (string_of_int !nb_line)) }
 
