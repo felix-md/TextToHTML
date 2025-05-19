@@ -1,14 +1,15 @@
 %{
 open Ast
+
 %}
 
-%token ITEM  TITLE SUBTITLE HEAVY_STAR ITALIC_STAR  LBRACKET RBRACKET LPAREN RPAREN  D_EOL EOF COLOR LBRACE RBRACE B_DOC E_DOC DEFINE BOOLEAN FOR IN RANGE  COMMA TRUE FALSE IF ELSE
+%token ITEM  TITLE SUBTITLE HEAVY_STAR ITALIC_STAR  LBRACKET RBRACKET LPAREN RPAREN  D_EOL EOF COLOR LBRACE RBRACE B_DOC E_DOC DEFINE BOOLEAN FOR IN RANGE  COMMA TRUE FALSE IF ELSE TRIPLE_STAR 
 %token<string> WORD MACRO
 %token<int> NUMBER PARAM_NUM
 
 
+%on_error_reduce header
 
-// TODO: gérer les erreurs proprement pour indiquer la ligne et le type d'erreur a l'utilisateur
 
 %start<document> input
 %%
@@ -19,9 +20,11 @@ open Ast
 
 
 
+
 input: doc = body EOF {doc}
 
-body: option(D_EOL) header= list_header  B_DOC  elements = list_elements
+
+body: option(D_EOL) header= list_header  B_DOC option(D_EOL) elements = list_elements
 E_DOC { 
   Utils.check_header (List.rev header);
   (* Créer une hashtable à partir de la liste *)
@@ -49,9 +52,12 @@ list_header:
 
 header:
 | DEFINE LBRACE macro=MACRO RBRACE LBRACE value=nonempty_list(text_element) RBRACE { Header (macro, value) }
-
 | DEFINE LBRACE macro=MACRO RBRACE LBRACKET n=NUMBER RBRACKET LBRACE value=nonempty_list(text_element) RBRACE  { HeaderParam (macro, value, n) }
 | BOOLEAN LBRACE macro=MACRO RBRACE LBRACE value=boolean RBRACE { Boolean (macro, value) }
+
+
+
+
 
 
 boolean:
@@ -86,9 +92,15 @@ if_statement:
 | IF m=MACRO LBRACE option(D_EOL) cond = list_elements RBRACE ELSE LBRACE option(D_EOL) else_body = list_elements RBRACE {
       (m, cond, Some else_body)
  }
+| IF error { 
+    failwith "Invalid if statement syntax" 
+}
 
 for_loop:
 | FOR m=MACRO IN r=range LBRACE option(D_EOL) body=list_elements  RBRACE {  (m, r, body) }
+| FOR error { 
+    failwith "Invalid for loop syntax" 
+}
 
 
 range:
@@ -114,18 +126,21 @@ item:
 text_element:
 | t =  text {t}
 | c = color {c}
+| hi = bold_italic_text {hi}
 | h = bold_text {h}
 | i = italic_text {i}
 | l = link {l}
 
 text_element_except_color:
 | t = text {t}
+| hi = bold_italic_text {hi}
 | h = bold_text {h}
 | i = italic_text {i}
 | l = link {l}
 
 text_element_except_link:
 | t = text {t}
+| hi = bold_italic_text {hi}
 | h = bold_text {h}
 | i = italic_text {i}
 | c = color {c}
@@ -142,6 +157,13 @@ text_element_except_italic:
 | h = bold_text {h}
 | l = link {l}
 
+text_element_except_bold_italic:
+| t = text {t}
+| c = color {c}
+| l = link {l}
+
+
+
 
 
 text:
@@ -153,6 +175,12 @@ text:
 | COMMA {Word ","}
 | TRUE {Word "true"}
 | FALSE {Word "false"}
+| LPAREN {Word "("}
+| RPAREN {Word ")"} 
+| RANGE {Word "range"}
+
+
+
 
 
 list_arg:
@@ -174,6 +202,13 @@ italic_text:
 
 link:
 | LBRACKET i = list(text_element_except_link) RBRACKET LPAREN url = WORD RPAREN {Link(i, url)}
+
+bold_italic_text:
+| TRIPLE_STAR i = nonempty_list(text_element_except_bold_italic) TRIPLE_STAR
+| TRIPLE_STAR i = nonempty_list(text_element_except_bold_italic) HEAVY_STAR ITALIC_STAR
+| TRIPLE_STAR i = nonempty_list(text_element_except_bold_italic) ITALIC_STAR HEAVY_STAR
+
+ {Bold [Italic i] }
 
 
 

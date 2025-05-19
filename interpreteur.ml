@@ -104,7 +104,7 @@ and toHTML_list_item  macros = function
 (* Fonction auxiliaire pour les text_element *)
 and toHTML_text_element macros = function
   | Word s -> 
-    if  s = "," then 
+    if  List.mem s [","; "."; "!"; "?"] then 
       Printf.sprintf "%s" s
   else 
     Printf.sprintf " %s" s
@@ -132,7 +132,7 @@ and toHTML_text_element macros = function
   | ParamNum n -> Printf.sprintf "%d" n
   | Italic t -> Printf.sprintf "<em>%s</em>" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
   | Bold t -> Printf.sprintf "<strong>%s</strong>" (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
-  | Link (t, url) -> Printf.sprintf "<a href=\"%s\">%s</a>" url (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
+  | Link (t, url) -> Printf.sprintf "<a href=\"%s\" \">%s</a>" url (List.fold_right (fun elt str -> toHTML_text_element macros elt ^ str) t "")
   | Color (c, t) -> (
     
 
@@ -211,7 +211,16 @@ let header oc =
   Printf.fprintf oc "<meta charset=\"UTF-8\">\n";
   Printf.fprintf oc "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n";
   Printf.fprintf oc "<title>Document</title>\n";
-  Printf.fprintf oc "</head>\n"
+  Printf.fprintf oc "</head>\n";
+  Printf.fprintf oc "<style>\n";
+  Printf.fprintf oc "span[style] > a {\n";
+  Printf.fprintf oc "            color: inherit;\n";
+  Printf.fprintf oc "        }\n";
+  Printf.fprintf oc "        a {\n";
+  Printf.fprintf oc "            color: blue; \n";
+  Printf.fprintf oc "        }\n";
+  Printf.fprintf oc "</style>\n"
+
 
 (** [createFile ast file] convertis un arbre syntaxique abstraite en un fichier HTML sous le nom [file.html].
   @param ast L'arbre syntaxique abstrait à convertir.

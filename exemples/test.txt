@@ -1,14 +1,10 @@
+\define{\veryImportant}[1]{---> **\color{FF00FF}{#1}** <---
 
-
-\define{\veryImportant}[1]{---> **\color{FF00FF}{#1}** <---}
-
-
-\boolean{\longue}{true}
-\define{\gas}{\longue}
 
 \define{\lo}{true}
+
 \define{\a}{A}
-\define{\aa}{\gas \a}
+
 \define{\etudiant}{felix}
 
 
@@ -17,50 +13,49 @@
 
 
 \begindocument
-Le projet doit être rendu \veryImportant{avant} la date limite !
 
-\if \longue {
-
-
-    \gas
-
-} \else {
+[lien **hypertexte** \color{FF0000}{avec un peu de rouge *et de l'italique*}](https://perdu.com)
 
 
+\item Un item simple.
+\item { Et un item complexe.
+
+Il contient :
+
+\item des paragraphes ,
+\item et des sous-items. }
+\item Un autre item simple.
+
+* **texte en gras et italique** *
+
+** *texte en gras et italique* **
+
+***texte en gras et italique***
+
+exe**m**ple
 
 
-    
-    else
+*texte en italique, ** puis en gras et italique, ** * ** et seulement en gras**
+
+
+\for \i in range(1,1) {
+    \i hippo
 }
 
+range
 
 
-FOO : \foo
+ ***texte en italique et en gras***, *\color{FF0000} {du texte en italique et en rouge}*
 
 
-
-\for \etudiant in { Diego , Amina , Liam , Kelya , Bogdan } {
-
-
-    \item \etudiant
+ ***\color{FF0000} {du texte en italique et gras et en rouge}***
 
 
-}
-
-\etudiant
+***\color{FF00FF} {[lien hypertexte] (https://erezfef)}***
 
 
-\for \i in range(1, 10) {
+** [lien hypertexte] (https://zezerz)**
 
 
-\i kilomètre à pieds, ça use, ça use...
-
-
-}
-
-\color{\BleuCanard}{jolies couleurs}
-
-
-
-
+[lien hypertexte] (https://zezerz)
 \enddocument

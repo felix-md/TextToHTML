@@ -54,7 +54,7 @@ let is_a_color c =
 
 
 
-let rec check_header header =
+let rec check_header_def header =
   (* Check si les macros utilisé dans les macros sont défini avant *)
   let rec check_value value  =
     match value with
@@ -70,7 +70,7 @@ let rec check_header header =
   in
   match header with
   | [] -> ()
-  | Boolean (_,_) :: t -> check_header t
+  | Boolean (_,_) :: t -> check_header_def t
   | Header (_, value) :: t
   | HeaderParam (_, value, _) :: t -> 
     begin
@@ -93,10 +93,48 @@ let rec check_header header =
         failwith (Printf.sprintf "Error: macro %s used before being defined" undefined_macro);
      
     end;
-    check_header t
+    check_header_def t
        
     
 
       
 
+let rec check_header_param header =
+  match header with
+  | [] -> ()
+  | Boolean (_,_) :: t 
+  | Header (_, _) :: t -> check_header_param t
+  | HeaderParam (name, value, nb) :: t -> 
+    let rec get_param_nums elts =
+      List.fold_left (fun acc elt ->
+      match elt with
+      | ParamNum n -> n :: acc
+      | Italic nested_elts
+      | Bold nested_elts
+      | Link (nested_elts, _) -> acc @ get_param_nums nested_elts
+      | Color (color_elt, nested_elts) -> 
+      acc @ get_param_nums [color_elt] @ get_param_nums nested_elts
+      | _ -> acc
+      ) [] elts
+    in
+    
+    let param_nums = get_param_nums value in
+    let param_count = List.length (param_nums) in
 
+    (* Vérifie si le nombre de paramètres est égal à nb *)
+    if param_count <> nb then
+      failwith (Printf.sprintf "Error: macro %s expects %d parameters but %d were found" name nb param_count);
+    
+     (* Vérifie si param_nums contients tous les entiers de 1 à nb*)
+      for i = 1 to nb do
+        if not (List.mem i param_nums) then
+        failwith (Printf.sprintf "Error: macro %s is missing parameter #%d" name i)
+      done;
+
+
+    check_header_param t
+    
+
+let check_header header =
+  check_header_def header;
+  check_header_param header;

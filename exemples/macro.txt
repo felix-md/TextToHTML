@@ -1,0 +1,8 @@
+\define{\veryImportant}[2]{--->**\color{FF0000}{#3}**<---}
+\begindocument
+
+# Test des macros paramétrées
+
+Le projet doit être rendu \veryImportant{avant} la date limite!
+
+\enddocument
