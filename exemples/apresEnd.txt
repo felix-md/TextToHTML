@@ -1,0 +1,21 @@
+
+
+\define{\lo}{true}
+\define{\a}{A}
+
+\define{\etudiant}{felix}
+
+
+\define{\BleuCanard}{048B9A}
+\define{\foo}{bar}
+
+
+\begindocument
+
+c'est du texte
+
+
+\enddocument
+
+fjdlsfndnfljkdnlksmfkdsnfdslkfnsdklfnsdlkfsd
+fdnskfldsnklfnskdlfnslkfndslkfndsklfndlsknflkdsnfklsd
