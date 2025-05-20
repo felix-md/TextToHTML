@@ -26,7 +26,7 @@ and range =
 (* Les items de liste : simple ou complexe (avec imbriquement de plusieurs blocs) *)
 and list_item =
   | SimpleItem of text_element list  (* Un item simple, directement un texte text_element *)
-   | ComplexItem of element list  (*Un item qui contient plusieurs blocs, pour les listes imbriquées *)
+  | ComplexItem of element list  (*Un item qui contient plusieurs blocs, pour les listes imbriquées *)
 
 (* Les éléments text_element permettent de représenter le texte à l'intérieur des blocs *)
 and text_element =          (* Une chaîne de caractères (un mot ou une suite de caractères sans espaces clés) *)
