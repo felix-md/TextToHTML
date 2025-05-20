@@ -1,0 +1,9 @@
+\define{\Canard}{Couac Couac}
+\begindocument
+
+# Test des macros mal écrite
+
+\Canord
+
+
+\enddocument

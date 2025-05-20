@@ -70,7 +70,6 @@ let rec print_all_tokens lexbuf =
 
 let () =
   let file = ref "" in
-  (* TODO: bien gérer les nombres d'arguments *)
   (* Vérifier si un fichier a été passé en argument *)
   if Array.length Sys.argv > 1 then
     file := Sys.argv.(1) ;
@@ -113,8 +112,8 @@ let () =
           (* Fonction récursive pour trouver la première ligne non vide en remontant *)
           let rec find_previous_non_empty_line current_line =
             if current_line < 1 then
-              (* Aucune ligne non vide trouvée *)
-              Printf.sprintf "\nErreur de syntaxe à la ligne %d, colonne %d" nb_line nb_col
+                    (* No non-empty line found *)
+                    Printf.sprintf "\nSyntax error at line %d, column %d" nb_line nb_col
             else
               (* Vérifier si cette ligne n'est pas vide *)
               let line_content = List.nth lines (current_line - 1) in
@@ -124,8 +123,8 @@ let () =
               else
                 (* Ligne non vide trouvée *)
                 let pointer = String.make (String.length line_content) ' ' ^ "^" in
-                Printf.sprintf "\nErreur de syntaxe: probablement ],} ou ) manquant à la ligne %d\n%s\n%s" 
-                  current_line line_content pointer
+                Printf.sprintf "\nSyntax error: probably missing ],} or ) at line %d\n%s\n%s" 
+                          current_line line_content pointer
           in
           (* Commencer la recherche à partir de la ligne précédente *)
           find_previous_non_empty_line (nb_line - 1)
@@ -134,13 +133,13 @@ let () =
           if nb_line >= 1 && nb_line <= max_line then
             let error_line = List.nth lines (nb_line - 1) in
             let pointer = String.make (max 0 (nb_col - 1)) ' ' ^ "^" in
-            Printf.sprintf "\nErreur de syntaxe à la ligne %d, colonne %d\n%s\n%s" 
-              nb_line nb_col error_line pointer
+            Printf.sprintf "\nSyntax error at line %d, column %d\n%s\n%s" 
+                    nb_line nb_col error_line pointer
           else
-            Printf.sprintf "\nErreur de syntaxe à la ligne %d, colonne %d" nb_line nb_col
+                Printf.sprintf "\nSyntax error at line %d, column %d" nb_line nb_col
       with _ ->
-        (* En cas d'erreur dans la détection, afficher simplement la position *)
-        Printf.sprintf "\nErreur de syntaxe à la ligne %d, colonne %d" nb_line nb_col
+        (* In case of an error in detection, simply display the position *)
+        Printf.sprintf "\nSyntax error at line %d, column %d" nb_line nb_col
     in
     
     Printf.printf "%s\n" error_context;
