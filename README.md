@@ -1,9 +1,12 @@
-# Projet GAS6
+# TextToHTML
 
 ## Auteurs
 
-Félix Martins-Ducasse 22201629
-Yanis Mansouri 22218000
+Félix Martins-Ducasse
+Yanis Mansouri
+
+Projet universitaire ayant pour objectif de transformer du texte en fichier HTML en utilisant ocamllex et menhir
+
 
 
 ## Commandes a lancer
@@ -21,18 +24,64 @@ dune exec _build/default/main.exe nom  < path
 où `nom` est le nom du fichier HTML qui sera créé et `path` le chemin vers le fichier d'entrée.
 
 
-Nous avons majoritairement travaillé ensemble, soit en vocal à distance, soit en présentiel chez Félix.
 
-Nous avons réalisé entièrement le sujet, à l’exception de certains cas isolés discutés sur le forum.
 
-## Cas non traités :
-Les alternances : `** texte * texte ** texte *`
+# SimpleText → HTML
 
-Les cas non symétrique ou on termine par la triple étoile : `* ** texte ***` ou `** * texte ***`
+## Description
+SimpleText est un langage de mise en forme de texte inspiré de Markdown et LaTeX.  
+Ce programme lit des fichiers SimpleText et génère un document HTML équivalent.
 
-La mise en gras, italique, couleur d’une partie d’un mot : `ex*em*ple`
+## Fonctionnalités principales
+- **Titres et sous-titres**  
+  - `#` pour un titre `<h1>`  
+  - `##` pour un sous-titre `<h2>`  
 
-## Choix pour certaines extensions :
+- **Paragraphes**  
+  Blocs de texte séparés par un ou plusieurs retours à la ligne.
+
+- **Listes à puces**  
+  Items commençant par `\item`.  
+
+- **Mise en forme du texte**  
+  - *Italique* → `<em>`  
+  - **Gras** → `<strong>`  
+  - [Liens hypertexte](URL) → `<a href="URL">`  
+  - Texte en couleur : `\color{CODE}{texte}` → `<span style="color:#CODE">texte</span>`  
+
+- **Items imbriqués et paragraphes multiples dans les listes**  
+
+- **Macros utilisateur**  
+  Définir des abréviations avec `\define{\nom}{texte}` et les réutiliser dans le document.
+
+## Exemple SimpleText
+```text
+# Mon titre
+Paragraphe avec du *texte en italique* et du **texte en gras**.
+
+\item Premier item
+\item {
+  Item complexe avec plusieurs paragraphes.
+  \item Sous-item
+}
+
+\define{\nom}{Mon texte}
+```
+### Résultat :
+```HTML
+<h1>Mon titre</h1>
+<p>Paragraphe avec du <em>texte en italique</em> et du <strong>texte en gras</strong>.</p>
+<ul>
+  <li>Premier item</li>
+  <li>
+    Item complexe avec plusieurs paragraphes.
+    <ul>
+      <li>Sous-item</li>
+    </ul>
+  </li>
+</ul>
+```
+
 
 ### Les macros en général :
 
@@ -46,8 +95,6 @@ Les arguments dans sa définition doivent être un sous-ensemble des entiers de 
 
 Une utilisation d’une macro paramétrée avec le mauvais nombre d’arguments, ou une utilisation d’une macro classique avec des arguments, mène à une erreur.
 
-### Les if :
-Nous avons ajouté un else.
 
 ### Les boucles for :
 Nous avons utilisé une Hashtbl pour les macros, permettant ainsi de remplacer temporairement une macro par la valeur de la variable itérative dans une boucle for si elles ont le même nom.
